@@ -1,0 +1,37 @@
+{
+  "updated": "2026-11-24",
+  "project": "Faithful Books - Ad Campaigns & Launch Ops",
+  "instructions_for_assistant": "Read the 'needs_adam' list first: those items are blocked on Adam. Then 'today'. Never spend money, post, or publish without Adam's explicit yes in chat. Do not invent reviews, prices or sales numbers.",
+  "needs_adam": [
+    {"id": "A1", "task": "Pick ad budget tier: $0 organic, $5/day test, or $10/day push", "campaign": "Red Hair"},
+    {"id": "A2", "task": "Pick the platform for the first paid test (Meta Reels or YouTube Shorts) and sign in to that ad manager", "campaign": "Red Hair"},
+    {"id": "A3", "task": "Approve or edit the 3 ad copy angles (The Runt, The Refusal, The Source)", "campaign": "Red Hair"},
+    {"id": "A4", "task": "Confirm exact Book 1 title (trailer end card does not match earlier copy)", "campaign": "Red Hair"},
+    {"id": "A5", "task": "Decide whether to keep the 'Hopi' subtitle (ad-rejection risk)", "campaign": "Red Hair"},
+    {"id": "A6", "task": "Choose one author name for ads: Adam J. Hanrahan or Adam Joseph", "campaign": "All"},
+    {"id": "A7", "task": "Say what 'FREE 5' means (file name of the spot only)", "campaign": "Red Hair"},
+    {"id": "A8", "task": "Confirm the manuscript is final, not DRAFT, before advertising a free read", "campaign": "Red Hair"}
+  ],
+  "today": [
+    {"id": "T1", "task": "Check Gumroad preserves UTM parameters on the REDHAIRFREE link redirect", "owner": "assistant"},
+    {"id": "T2", "task": "Post the 9:16 trailer organically (Shorts/Reels/TikTok) with the approved caption", "owner": "adam", "needs": "A3"},
+    {"id": "T3", "task": "Pin a Google Play link comment on the giants YouTube video (Watchers of Mayans)", "owner": "adam"}
+  ],
+  "on_hold": [
+    {"id": "H1", "task": "Giants, Gods and Pyramids ads: wait for manuscript approval and claim check"},
+    {"id": "H2", "task": "Psyops paid ads: political-ad check first; organic only for now"},
+    {"id": "H3", "task": "Soul Cage ads: investigate why 3 sales were refunded"}
+  ],
+  "weekly": [
+    {"id": "W1", "task": "Monday report: spend, clicks, signups, sales, best/worst ad, one recommended change"}
+  ],
+  "rules": {
+    "kill": "Ad spends $10 with zero clicks, or CTR under 0.5% after 1,000 impressions",
+    "scale": "Cost per signup under $1.50 after 20 signups: raise budget 20% every 3 days",
+    "stop_all": "First $70 yields under 10 signups: pause and rework creative"
+  },
+  "links": {
+    "free_read": "https://adamhanrahan.gumroad.com/l/mxhspv/REDHAIRFREE",
+    "bundle": "https://adamhanrahan.gumroad.com/l/phzlek"
+  }
+}
