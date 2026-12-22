@@ -52,7 +52,7 @@ NAV = f"""<header class="top"><a class="brand" href="/">Faithful Books</a>
 <nav aria-label="Main"><a href="/daughters-of-men/">Book One</a><a href="/red-hair-double-teeth/">Book Two</a><a href="/watchers-of-xibalba/">Book Three</a><a href="/{BUNDLE}/">The trilogy</a><a href="/#library">All books</a><a href="/read/">My books</a></nav></header>"""
 FOOT = f"""<footer class="foot"><p>© 2026 Adam J. Hanrahan. Published by Faithful Books.</p>
 <p><a href="/#library">All books</a> <a href="/read/">Find my book</a> <a href="mailto:{MAIL}">Contact</a></p></footer>"""
-STORE_JS = '<script src="/assets/store.js" defer></script>'
+STORE_JS = '<script src="/assets/store.js" defer></script><script type="module" src="/assets/chat.js"></script>'
 
 
 def buy(slug):

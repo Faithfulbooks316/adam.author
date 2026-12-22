@@ -1,0 +1,1 @@
+{ "name": "faithful-books-chat", "private": true, "type": "module", "scripts": { "deploy": "wrangler deploy", "test": "node --test" }, "devDependencies": { "wrangler": "^4.176.2" } }
