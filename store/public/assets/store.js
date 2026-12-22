@@ -21,12 +21,12 @@ const openBook = (d) => {
 };
 const money = (cents, currency) => new Intl.NumberFormat("en-US", { style: "currency", currency }).format(cents / 100);
 
-function freeForm(box, slug) {
+function freeForm(box, slug, kind) {
   const status = el("p", { className: "buy-status" });
   status.setAttribute("role", "status");
   const email = el("input", { type: "email", required: true, autocomplete: "email" });
   const news = el("input", { type: "checkbox" });
-  const btn = el("button", { textContent: "Start reading free" });
+  const btn = el("button", { textContent: kind === "audiobook" ? "Start listening free" : "Start reading free" });
   const form = el("form", {},
     el("label", {}, "Email address", email),
     el("label", { className: "check" }, news, "Email me when Adam publishes a new book. I can unsubscribe any time."),
@@ -58,7 +58,7 @@ function saving(book, books) {
   const off = parts.reduce((n, b) => n + b.price_cents, 0) - book.price_cents;
   return off >= 50 ? `Save ${money(off, book.currency)} over buying them one at a time.` : "";
 }
-const LABEL = { ebook: "Buy the ebook", bundle: "Buy all three books", print: "Buy the paperbacks" };
+const LABEL = { ebook: "Buy the ebook", audiobook: "Buy the audiobook", bundle: "Buy all three books", print: "Buy the paperbacks" };
 
 function paidBox(box, book, books, checkout) {
   const price = money(book.price_cents, book.currency);
@@ -69,8 +69,7 @@ function paidBox(box, book, books, checkout) {
   const btn = el("button", { textContent: `${LABEL[book.kind]}, ${price}` });
   const slot = el("div", { className: "paypal", hidden: true });
   box.replaceChildren(el("p", { className: "price", textContent: price }), ...(save ? [el("p", { className: "save", textContent: save })] : []), btn, slot, status);
-  if (!checkout) { btn.disabled = true; btn.style.cursor = "default"; say("Checkout opens soon."); return; }
-  say(checkout.live ? { ebook: "Pay with PayPal or a card. The book opens right after.", bundle: "Pay with PayPal or a card. All three open right after.", print: "Pay with PayPal or a card, and confirm your mailing address there." }[book.kind] : "Test mode: no real money moves.");
+  say(checkout.live ? { ebook: "Pay with PayPal or a card. The book opens right after.", audiobook: "Pay with PayPal or a card, then start listening right away.", bundle: "Pay with PayPal or a card. All three open right after.", print: "Pay with PayPal or a card, and confirm your mailing address there." }[book.kind] : "Test mode: no real money moves.");
   btn.onclick = async () => {
     btn.disabled = true;
     say("Loading PayPal…");
@@ -105,22 +104,90 @@ function paidBox(box, book, books, checkout) {
   };
 }
 
+// A book sells here only when its file is uploaded and, if it costs money, PayPal is on.
+const direct = (b, checkout) => b.ready && (b.price_cents === 0 || !!checkout);
+const pageOf = (b) => b.page || `/book/${b.slug}`;
+const web = (u) => { try { const x = new URL(u, location.origin); return x.protocol === "https:" || x.origin === location.origin ? x.href : null; } catch { return null; } };
+
+function elsewhere(box, book) {
+  const url = web(book.fallback_url || "");
+  const price = book.price_cents ? money(book.price_cents, book.currency) : "Free";
+  if (!book.fallback_url || !url) return box.replaceChildren(el("p", { className: "buy-status", textContent: "Coming to the store soon." }));
+  const isPage = !/gumroad\.com\/l\//.test(url);
+  const go = el("a", { className: "go", href: url, textContent: book.kind === "bundle" ? "Get Books Two and Three" : book.price_cents ? "Get it on Gumroad" : "Get it free on Gumroad" });
+  const note = book.kind === "bundle" ? "Book One is free on its own page. Books Two and Three come together on Gumroad."
+    : isPage ? "Opens the author's Gumroad store." : "Secure checkout and instant download on Gumroad.";
+  box.replaceChildren(...(isPage && book.price_cents ? [] : [el("p", { className: "price", textContent: price })]), go, el("p", { className: "buy-status", textContent: note }));
+}
+function coverOf(book, cls = "") {
+  const src = book.cover && web(book.cover);
+  if (src) return el("img", { src, className: cls, alt: `Cover of ${book.title}`, loading: cls ? "eager" : "lazy" });
+  return el("div", { className: `textcover ${cls}` }, el("span", { textContent: book.title }), el("small", { textContent: "Adam J. Hanrahan" }));
+}
+
+function drawCatalog(root, books, checkout) {
+  const groups = new Map();
+  for (const b of books) {
+    if (b.kind === "bundle" || b.kind === "print" || b.category === "The Watchers' Countdown") continue;
+    const g = b.category || "More books";
+    groups.set(g, [...(groups.get(g) ?? []), b]);
+  }
+  root.replaceChildren(...[...groups].map(([name, list]) => el("section", { className: "shelfgroup" },
+    el("h3", { textContent: name }),
+    el("div", { className: "books" }, ...list.map((b) => el("a", { className: "bookcard", href: pageOf(b) },
+      coverOf(b), el("h4", { textContent: b.title }),
+      el("p", { className: "tag", textContent: b.price_cents === 0 ? "Free" : direct(b, checkout) ? money(b.price_cents, b.currency) : b.fallback_url ? "On Gumroad" : "Coming soon" })))))));
+}
+
+function drawBook(root, books) {
+  const slug = decodeURIComponent(location.pathname.split("/")[2] || "") || new URLSearchParams(location.search).get("b");
+  const b = books.find((x) => x.slug === slug);
+  if (!b) {
+    root.replaceChildren(el("section", { className: "close" }, el("h1", { textContent: "That book isn't in the store" }),
+      el("p", {}, el("a", { className: "go", href: "/#library", textContent: "See all books" }))));
+    return;
+  }
+  if (b.page) { location.replace(b.page); return; }
+  document.title = `${b.title} | Adam J. Hanrahan`;
+  document.querySelector("meta[name=description]").content = b.blurb || b.title;
+  document.head.append(el("link", { rel: "canonical", href: `https://faithfulboooks.shop/book/${b.slug}` }));
+  const h1 = el("h1", {}, b.title);
+  const links = (Array.isArray(b.links) ? b.links : []).filter((l) => web(l.url)).map((l) => el("a", { href: web(l.url), textContent: l.label, target: "_blank", rel: "noopener" }));
+  const buyBox = el("div", { className: "buy" });
+  buyBox.dataset.buy = b.slug;
+  const pair = books.find((x) => x.slug === (b.kind === "audiobook" ? b.slug.replace(/-audiobook$/, "") : `${b.slug}-audiobook`) && x.slug !== b.slug);
+  const more = books.filter((x) => x.category === b.category && x.slug !== b.slug).slice(0, 4);
+  root.replaceChildren(
+    el("section", { className: "hero" }, coverOf(b, "cover"), el("div", { className: "hero-text" },
+      el("p", { className: "series", textContent: b.category || "" }), h1,
+      ...(b.subtitle ? [el("p", { className: "hook", textContent: b.subtitle })] : []),
+      el("p", { className: "lede", textContent: b.blurb || "" }), buyBox,
+      ...(pair ? [el("p", { className: "also" }, el("a", { href: pageOf(pair), textContent: pair.kind === "audiobook" ? "Prefer to listen? Get the audiobook" : "Prefer to read? Get the ebook" }))] : []),
+      ...(links.length ? [el("p", { className: "also" }, "Also at: ", ...links)] : []))),
+    ...(more.length ? [el("section", { className: "library" }, el("h2", { textContent: "More like this" }),
+      el("div", { className: "books" }, ...more.map((x) => el("a", { className: "bookcard", href: pageOf(x) }, coverOf(x), el("h4", { textContent: x.title })))))] : []));
+}
+
 (async () => {
-  const boxes = [...document.querySelectorAll("[data-buy]")];
+  const shelf = document.getElementById("catalog"), page = document.getElementById("book");
   try {
     const { books, checkout } = await call("catalog");
+    if (shelf) { drawCatalog(shelf, books, checkout); if (location.hash === "#library") document.getElementById("library").scrollIntoView(); }
+    if (page) drawBook(page, books);
     for (const tag of document.querySelectorAll("[data-price]")) {
       const b = books.find((x) => x.slug === tag.dataset.price);
       if (b) tag.textContent = b.price_cents ? (tag.tagName === "SPAN" ? "for " : "") + money(b.price_cents, b.currency) : "Free";
     }
     for (const part of document.querySelectorAll("[data-if]")) part.hidden = !books.some((b) => b.slug === part.dataset.if);
-    for (const box of boxes) {
+    for (const part of document.querySelectorAll("[data-direct]")) part.hidden = !books.some((b) => b.slug === part.dataset.direct && direct(b, checkout));
+    for (const box of document.querySelectorAll("[data-buy]")) {
       const book = books.find((b) => b.slug === box.dataset.buy);
       if (!book) box.replaceChildren(el("p", { className: "buy-status", textContent: "This book isn't on sale right now." }));
-      else if (book.price_cents === 0) freeForm(box, book.slug);
+      else if (!direct(book, checkout)) elsewhere(box, book);
+      else if (book.price_cents === 0) freeForm(box, book.slug, book.kind);
       else paidBox(box, book, books, checkout);
     }
   } catch (e) {
-    for (const box of boxes) box.replaceChildren(el("p", { className: "buy-status bad", textContent: e.message }));
+    for (const box of [...document.querySelectorAll("[data-buy]"), shelf, page].filter(Boolean)) box.replaceChildren(el("p", { className: "buy-status bad", textContent: e.message }));
   }
 })();

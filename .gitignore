@@ -1,1 +1,5 @@
 __pycache__/
+*.epub
+*.mp3
+*.m4a
+*.m4b

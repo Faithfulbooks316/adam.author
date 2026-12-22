@@ -18,15 +18,21 @@ async function call(name, body) {
 }
 const notice = (t, good) => { $("notice").textContent = t; $("notice").hidden = !t; $("notice").classList.toggle("good", !!good); };
 
+const safe = (u) => { try { const x = new URL(u, location.origin); return x.protocol === "https:" || x.origin === location.origin ? x.href : null; } catch { return null; } };
+function coverOf(own) {
+  const src = own.cover && safe(own.cover);
+  if (src) return Object.assign(new Image(), { src, alt: "" });
+  return Object.assign(document.createElement("div"), { className: "textcover", textContent: own.title });
+}
 function drawShelf() {
   const rows = Object.entries(shelf).filter(([slug, own]) => /^[a-z0-9-]+$/.test(slug) && own?.key && own.title);
   $("saved").replaceChildren(...rows.map(([slug, own]) => {
     const row = document.createElement("article"), text = document.createElement("div");
-    const img = Object.assign(new Image(), { src: `/assets/${slug}.jpg`, alt: "" });
+    const img = coverOf(own);
     const h = Object.assign(document.createElement("h2"), { textContent: own.title });
     const p = Object.assign(document.createElement("p"), {
       textContent: own.receipt ? `Receipt ${own.receipt}. Keep it to open this book on another device.` : "Bookmark the reading page to open this book on another device." });
-    const go = Object.assign(document.createElement("button"), { textContent: "Read", onclick: () => { location.hash = `k=${own.key}&s=${slug}`; } });
+    const go = Object.assign(document.createElement("button"), { textContent: own.kind === "audiobook" ? "Listen" : "Read", onclick: () => { location.hash = `k=${own.key}&s=${slug}`; } });
     row.className = "owned"; text.append(h, p, go); row.append(img, text);
     return row;
   }));
@@ -35,7 +41,8 @@ function drawShelf() {
 function showShelf() {
   view?.destroy(); book?.destroy(); view = book = null;
   if (fileUrl) URL.revokeObjectURL(fileUrl); fileUrl = null;
-  $("reader").hidden = true; $("shelf").hidden = false; drawShelf();
+  stopAudio();
+  $("reader").hidden = $("player").hidden = true; $("shelf").hidden = false; document.title = "My books | Faithful Books"; drawShelf();
 }
 
 const look = store.get("fb-look", { size: 110, light: false });
@@ -55,10 +62,11 @@ async function openKey(key, receipt, slug) {
   notice("");
   $("saved").textContent = "Opening your book…";
   const d = await call("open", { key, slug });
-  for (const b of d.books) shelf[b.slug] = { key, title: b.title, receipt: receipt || shelf[b.slug]?.receipt };
+  for (const b of d.books) shelf[b.slug] = { key, title: b.title, kind: b.kind, cover: b.cover, receipt: receipt || shelf[b.slug]?.receipt };
   store.set("fb-shelf", shelf);
   // A trilogy purchase lands on the shelf so the reader can pick where to start.
-  if (!d.url) { drawShelf(); notice(`All ${d.books.length} books are yours. Pick one to start reading.`, true); return; }
+  if (d.tracks) return listen(d, key);
+  if (!d.url) { drawShelf(); notice(`All ${d.books.length} books are yours. Pick one to start.`, true); return; }
   const r = await fetch(d.url);
   if (!r.ok) throw new Error("The book file didn't load. Your copy is still reserved, so please try again.");
   const bytes = await r.arrayBuffer();
@@ -100,6 +108,73 @@ $("bigger").onclick = () => { look.size = Math.min(180, look.size + 10); applyLo
 $("smaller").onclick = () => { look.size = Math.max(80, look.size - 10); applyLook(); };
 $("paper").onclick = () => { look.light = !look.light; applyLook(); };
 $("toShelf").onclick = () => { location.hash = ""; };
+
+// Audiobooks: one short-lived link per track, with the place kept in this browser.
+let album = null;
+const audio = $("audio");
+function stopAudio() { album = null; audio.pause(); audio.removeAttribute("src"); audio.load(); }
+const say = (t, bad) => { $("playerStatus").textContent = t; $("playerStatus").classList.toggle("bad", !!bad); };
+function listen(d, key) {
+  album = { ...d, key, at: -1 };
+  $("shelf").hidden = true; $("player").hidden = false;
+  $("playerTitle").textContent = d.title; document.title = `${d.title} | Faithful Books`;
+  $("playerCover").replaceChildren(coverOf(shelf[d.slug]));
+  $("tracks").replaceChildren(...d.tracks.map((t, i) => {
+    const li = document.createElement("li");
+    li.append(Object.assign(document.createElement("button"), { textContent: t.label, onclick: () => play(i, 0, true) }));
+    return li;
+  }));
+  const saved = store.get("fb-place-" + d.slug, {});
+  const i = d.tracks.findIndex((t) => t.id === saved.track);
+  play(i < 0 ? 0 : i, i < 0 ? 0 : saved.time || 0, false);
+}
+async function trackLink(i) { return (await call("open", { key: album.key, slug: album.slug, track: album.tracks[i].id })).url; }
+async function play(i, time, start) {
+  const mine = album;
+  if (!mine || i < 0 || i >= mine.tracks.length) return;
+  mine.at = i; audio.pause();
+  $("trackName").textContent = mine.tracks[i].label;
+  [...$("tracks").children].forEach((li, n) => { if (n === i) li.firstChild.setAttribute("aria-current", "true"); else li.firstChild.removeAttribute("aria-current"); });
+  $("trackPrev").disabled = i === 0; $("trackNext").disabled = i === mine.tracks.length - 1;
+  say("Loading…");
+  try {
+    const url = await trackLink(i);
+    if (album !== mine || mine.at !== i) return;
+    audio.src = url; mine.linked = Date.now();
+    audio.onloadedmetadata = () => { if (time) audio.currentTime = time; audio.playbackRate = +$("speed").value; };
+    say("");
+    if (start) await audio.play().catch(() => say("Press play to start."));
+  } catch (e) { if (album === mine) say(e.message, true); }
+}
+const keep = () => { if (album && album.at >= 0 && audio.currentTime) store.set("fb-place-" + album.slug, { track: album.tracks[album.at].id, time: audio.currentTime }); };
+let kept = 0;
+audio.ontimeupdate = () => { if (Date.now() - kept > 5000) { kept = Date.now(); keep(); } };
+audio.onpause = keep;
+audio.onended = () => { if (album && album.at + 1 < album.tracks.length) play(album.at + 1, 0, true); };
+// Links last six hours. If one runs out mid-listen, fetch a fresh one and carry on from the same spot.
+audio.onerror = () => {
+  if (!album || !audio.getAttribute("src")) return;
+  if (Date.now() - album.linked > 60000) play(album.at, audio.currentTime, true);
+  else say("This track didn't load. Check your connection and pick it again.", true);
+};
+$("trackPrev").onclick = () => album && play(album.at - 1, 0, true);
+$("trackNext").onclick = () => album && play(album.at + 1, 0, true);
+$("back15").onclick = () => { audio.currentTime = Math.max(0, audio.currentTime - 15); };
+$("ahead30").onclick = () => { audio.currentTime += 30; };
+$("speed").onchange = () => { audio.playbackRate = +$("speed").value; };
+$("playerBack").onclick = (e) => { e.preventDefault(); location.hash = ""; };
+$("trackSave").onclick = async () => {
+  const b = $("trackSave"), i = album.at, t = album.tracks[i];
+  b.disabled = true; say("Getting the track…");
+  try {
+    const r = await fetch(await trackLink(i));
+    if (!r.ok) throw new Error("The track didn't download. Please try again.");
+    const u = URL.createObjectURL(await r.blob());
+    Object.assign(document.createElement("a"), { href: u, download: `${String(i + 1).padStart(3, "0")} ${t.label.replace(/[^\w .-]+/g, " ").trim()}.mp3` }).click();
+    setTimeout(() => URL.revokeObjectURL(u), 60000); say("");
+  } catch (e) { say(e.message, true); }
+  b.disabled = false;
+};
 
 $("recover").onsubmit = async (e) => {
   e.preventDefault();

@@ -3,7 +3,6 @@
 Prices are not in here. The pages read them live from the books table in Supabase."""
 import html, pathlib, re
 from books import BOOKS
-from library import LIBRARY
 
 HERE = pathlib.Path(__file__).parent
 OUT = HERE / "public"
@@ -50,7 +49,7 @@ def shell(title, desc, body, theme="gold", og=None, path="/", scripts="", robots
 
 
 NAV = f"""<header class="top"><a class="brand" href="/">Faithful Books</a>
-<nav aria-label="Main"><a href="/daughters-of-men/">Book One</a><a href="/red-hair-double-teeth/">Book Two</a><a href="/watchers-of-xibalba/">Book Three</a><a href="/{BUNDLE}/">The trilogy</a><a href="/read/">My books</a></nav></header>"""
+<nav aria-label="Main"><a href="/daughters-of-men/">Book One</a><a href="/red-hair-double-teeth/">Book Two</a><a href="/watchers-of-xibalba/">Book Three</a><a href="/{BUNDLE}/">The trilogy</a><a href="/#library">All books</a><a href="/read/">My books</a></nav></header>"""
 FOOT = f"""<footer class="foot"><p>© 2026 Adam J. Hanrahan. Published by Faithful Books.</p>
 <p><a href="/#library">All books</a> <a href="/read/">Find my book</a> <a href="mailto:{MAIL}">Contact</a></p></footer>"""
 STORE_JS = '<script src="/assets/store.js" defer></script>'
@@ -139,7 +138,7 @@ def bundle_page():
     <p class="series">Three novels by Adam J. Hanrahan</p>
     <h1>The Watchers' Countdown</h1>
     <p class="hook">Two hundred fell. One people refused. The clock is still running.</p>
-    <p class="lede">The complete trilogy, from the oath on Mount Hermon to the last morning of the Maya Long Count. All three EPUBs come straight from the author, and they open the moment you pay.</p>
+    <p class="lede">The complete trilogy, from the oath on Mount Hermon to the last morning of the Maya Long Count. All three EPUBs come straight from the author.</p>
     {buy(BUNDLE)}
     <ul class="facts"><li>Three novels, about 270,000 words</li><li>EPUB, read online or download</li><li>One purchase, one receipt, all three books</li></ul>
   </div>
@@ -147,7 +146,7 @@ def bundle_page():
 <section class="story"><h2>One story, five thousand years long</h2>{paras(BUNDLE_STORY)}</section>
 {film(dict(src="keep-your-hands-closed.mp4", w=1080, h=1920, head="Keep your hands closed", text="The bright one walks into a village with everything its people have ever wanted. He offers all of it. Then a whole plaza closes its hands. From Chapter 18 of The Daughters of Men."), "Keep Your Hands Closed, a scene from The Daughters of Men")}
 <section class="inside"><h2>What's in the trilogy</h2>{rows}</section>
-<section class="reasons"><h2>What happens after you buy</h2><div class="grid">{pairs([
+<section class="reasons" data-direct="{BUNDLE}" hidden><h2>What happens after you buy</h2><div class="grid">{pairs([
     ("The books open right away", "Pay with PayPal or a card. All three books land on your shelf on this site, ready to read in the browser."),
     ("You keep the files", "Download each EPUB and read it in Apple Books, Google Play Books, Kobo or any app that opens EPUB files."),
     ("You can get back in", "Your receipt number and PayPal email open your books again on another phone or computer."),
@@ -167,10 +166,6 @@ def bundle_page():
 def home_page():
     cards = "".join(f"""<article><a href="/{s}/"><img src="/assets/{s}.jpg" width="800" height="1280" alt="Cover of {E(b['full'])}"></a>
 <h3><a href="/{s}/">{E(b['title'])}</a></h3><p>{E(b['hook'])}</p><p class="tag" data-price="{s}"></p></article>""" for s, b in BOOKS.items())
-    lib = ""
-    for group, books in LIBRARY:
-        items = "".join(f"""<li><h4>{E(t)}</h4><p>{E(d)}</p><p>{' '.join(f'<a href="{u}" target="_blank" rel="noopener">{E(l)}</a>' for l, u in links)}</p></li>""" for t, d, links in books)
-        lib += f"<div><h3>{E(group)}</h3><ul>{items}</ul></div>"
     body = f"""{NAV}
 <main>
 <section class="masthead">
@@ -182,8 +177,8 @@ def home_page():
 <section class="shelfrow"><h2>The Watchers' Countdown</h2>
 <p class="lede">The Book of Enoch says two hundred Watchers came down on Mount Hermon and took the daughters of men. These three novels follow what they started, from the oath on the mountain to the last day of the Maya count.</p>
 <div class="three">{cards}</div></section>
-<section class="offer"><div><h2>All three novels, straight from the author</h2><p>The complete trilogy as EPUBs. Pay with PayPal or a card and start reading in your browser right away.</p></div>{buy(BUNDLE)}</section>
-<section class="library" id="library"><h2>The full library</h2>{lib}</section>
+<section class="offer"><div><h2>All three novels, straight from the author</h2><p>The complete trilogy as EPUBs, from the oath on Mount Hermon to the last day of the Maya count.</p></div>{buy(BUNDLE)}</section>
+<section class="library" id="library"><h2>The full library</h2><div id="catalog"><p class="buy-status" role="status">Loading the books…</p></div></section>
 <section class="about" id="about"><h2>About the author</h2>
 <p>Adam Joseph Hanrahan is a bold voice in contemporary literature, fearlessly exploring the intersections of ancient wisdom, modern conspiracy, spiritual warfare, and cutting-edge technology. Drawing from personal experience with America's criminal justice system, deep research into governmental operations, and profound spiritual insights, he crafts narratives that challenge readers to question everything they think they know about reality.</p>
 <p>Self-taught through seven years of trial and error, he developed a reliable method to go from conception to publishing within three months, and now mentors other first-time independent authors through the same process.</p></section>
@@ -193,7 +188,7 @@ def home_page():
 ])}</div></section>
 <section class="contact" id="contact"><h2>Get in touch</h2>
 <p>Books, press and author services: <a href="mailto:{MAIL}">{MAIL}</a></p>
-<p>More from Adam: <a href="https://adamhanrahan.gumroad.com" target="_blank" rel="noopener">Gumroad</a>, <a href="https://ko-fi.com/adamhanrahan" target="_blank" rel="noopener">Ko-fi</a></p></section>
+<p>More from Adam: <a href="https://adamhanrahan.gumroad.com" target="_blank" rel="noopener">Gumroad</a>, <a href="https://ko-fi.com/faithfulbooks" target="_blank" rel="noopener">Ko-fi</a></p></section>
 </main>
 {FOOT}"""
     return shell("Adam Joseph Hanrahan, author | Faithful Books",
@@ -211,6 +206,14 @@ READ = f"""<div id="shelf">{NAV}
 <label>Receipt number<input name="receipt" placeholder="FB-" autocomplete="off" required></label>
 <button>Find my book</button><p class="buy-status" role="status"></p></form></section>
 </main>{FOOT}</div>
+<div id="player" hidden>{NAV}
+<main class="listen"><p><a href="#" id="playerBack">Back to my books</a></p>
+<div class="now"><div id="playerCover"></div><div><h1 id="playerTitle"></h1><p id="trackName" class="hook"></p>
+<audio id="audio" controls preload="metadata"></audio>
+<div class="controls"><button id="trackPrev">Previous</button><button id="back15">Back 15 seconds</button><button id="ahead30">Ahead 30 seconds</button><button id="trackNext">Next</button>
+<label>Speed<select id="speed"><option>0.8</option><option selected>1</option><option>1.25</option><option>1.5</option><option>1.75</option><option>2</option></select></label></div>
+<p><button id="trackSave" class="ghost">Download this track</button></p><p id="playerStatus" class="buy-status" role="status"></p></div></div>
+<h2>Chapters</h2><ol id="tracks"></ol></main>{FOOT}</div>
 <div id="reader" hidden>
 <div class="bar"><button id="toShelf">My books</button><p id="bookTitle"></p>
 <label class="toc"><span class="sr">Chapter</span><select id="toc"></select></label>
@@ -219,6 +222,24 @@ READ = f"""<div id="shelf">{NAV}
 <div id="view"></div>
 <div class="turn"><button id="prev">Previous page</button><button id="next">Next page</button></div>
 </div>"""
+
+
+BOOK = f"""{NAV}
+<main id="book"><section class="close"><p class="buy-status" role="status">Loading the book…</p></section></main>
+{FOOT}"""
+
+STUDIO = f"""<header class="top"><a class="brand" href="/">Faithful Books</a><nav><a href="/">See the store</a></nav></header>
+<main class="studio"><h1>Studio</h1>
+<form id="login"><label>Studio password<input type="password" name="password" autocomplete="current-password" required></label><button>Open the studio</button><p class="buy-status" role="status"></p></form>
+<div id="desk" hidden>
+<p id="state" class="state"></p>
+<section id="drop"><h2>Add your files</h2>
+<p>Drop EPUBs, audiobook tracks or a zip of them here. On a phone, tap Choose files and open Google Drive from the menu.</p>
+<p><label class="pick">Choose files<input id="files" type="file" multiple accept=".epub,.mp3,.m4a,.m4b,.zip,application/epub+zip,audio/*"></label></p>
+<div id="queue"></div><p><button id="send" hidden>Upload</button></p><p id="sendStatus" class="buy-status" role="status"></p></section>
+<section><h2>Books</h2><div id="list"></div><p><button id="addBook" class="ghost">Add a book</button></p></section>
+<section><h2>Recent orders</h2><div id="orders"></div></section>
+</div></main>"""
 
 
 def put(path, text):
@@ -234,14 +255,17 @@ def main():
     put(f"{BUNDLE}/index.html", bundle_page())
     put("index.html", home_page())
     put("read/index.html", shell(
-        "My books | Faithful Books", "Read the Faithful Books you own in your browser, or download the EPUB.", READ, path="/read/", robots=noindex,
+        "My books | Faithful Books", "Read or listen to the Faithful Books you own in your browser, or download them.", READ, path="/read/", robots=noindex,
         scripts="".join(f'<script src="/assets/{s}" defer></script>' for s in ("vendor/jszip.min.js", "vendor/epub.min.js", "read.js"))))
+    put("book/index.html", shell("Book | Faithful Books", "A book by Adam J. Hanrahan.", BOOK, "home", path="/book/", scripts=STORE_JS).replace('<link rel="canonical" href="https://faithfulboooks.shop/book/">\n', ""))
+    put("studio/index.html", shell("Studio | Faithful Books", "Private.", STUDIO, "home", path="/studio/", robots=noindex,
+        scripts='<script src="/assets/vendor/jszip.min.js" defer></script><script src="/assets/studio.js" defer></script>'))
     put("404.html", shell("Page not found | Faithful Books", "That page isn't here.", f"""{NAV}
 <main><section class="close"><h1>That page isn't here</h1><p>The link may be old. The books are all still on the shelf.</p><p><a class="go" href="/">See the books</a></p></section></main>{FOOT}""", "home", robots=noindex))
     pages = ["/", f"/{BUNDLE}/", *(f"/{s}/" for s in TRILOGY)]
     put("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + "".join(f"<url><loc>{SITE}{p}</loc></url>\n" for p in pages) + "</urlset>\n")
-    put("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
+    put("robots.txt", f"User-agent: *\nAllow: /\nDisallow: /studio/\nSitemap: {SITE}/sitemap.xml\n")
 
 
 main()

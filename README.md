@@ -1,6 +1,14 @@
-# adam.author — The Daughters of Men free-book funnel
+# faithfulboooks.shop
 
-An email-gated giveaway for **The Watchers: The Daughters of Men** by Adam J. Hanrahan.
+The Faithful Books store. The site is `store/public`, served by Netlify from this `store` branch.
+
+- `store/build.py` builds the pages. The trilogy sales copy is in `store/books.py`.
+- Books, prices and descriptions live in Supabase and are edited at `/studio/`, with no rebuild needed.
+- Supabase edge functions: `store` (catalog, PayPal checkout, delivery) and `studio` (uploads and prices).
+- Secrets, set in Supabase and never in this repo: `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_ENV` (`live`), `STUDIO_PASSWORD`.
+- Never commit EPUBs or audio here. This repository is public.
+
+# Older free-book funnel (repo root)
 
 ## Pages
 - `index.html` — landing page with the email form (name + email + consent checkbox)

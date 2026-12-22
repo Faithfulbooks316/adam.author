@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My books | Faithful Books</title>
-<meta name="description" content="Read the Faithful Books you own in your browser, or download the EPUB.">
+<meta name="description" content="Read or listen to the Faithful Books you own in your browser, or download them.">
 <link rel="canonical" href="https://faithfulboooks.shop/read/">
 <meta property="og:title" content="My books | Faithful Books">
-<meta property="og:description" content="Read the Faithful Books you own in your browser, or download the EPUB.">
+<meta property="og:description" content="Read or listen to the Faithful Books you own in your browser, or download them.">
 <meta property="og:type" content="website">
 <meta name="robots" content="noindex">
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
@@ -15,7 +15,7 @@
 </head>
 <body>
 <div id="shelf"><header class="top"><a class="brand" href="/">Faithful Books</a>
-<nav aria-label="Main"><a href="/daughters-of-men/">Book One</a><a href="/red-hair-double-teeth/">Book Two</a><a href="/watchers-of-xibalba/">Book Three</a><a href="/watchers-countdown/">The trilogy</a><a href="/read/">My books</a></nav></header>
+<nav aria-label="Main"><a href="/daughters-of-men/">Book One</a><a href="/red-hair-double-teeth/">Book Two</a><a href="/watchers-of-xibalba/">Book Three</a><a href="/watchers-countdown/">The trilogy</a><a href="/#library">All books</a><a href="/read/">My books</a></nav></header>
 <main class="shelf"><h1>My books</h1>
 <p id="notice" class="alert" role="alert" hidden></p>
 <div id="saved"></div>
@@ -25,6 +25,16 @@
 <label>Receipt number<input name="receipt" placeholder="FB-" autocomplete="off" required></label>
 <button>Find my book</button><p class="buy-status" role="status"></p></form></section>
 </main><footer class="foot"><p>© 2026 Adam J. Hanrahan. Published by Faithful Books.</p>
+<p><a href="/#library">All books</a> <a href="/read/">Find my book</a> <a href="mailto:faithfulbookspublishing@outlook.com">Contact</a></p></footer></div>
+<div id="player" hidden><header class="top"><a class="brand" href="/">Faithful Books</a>
+<nav aria-label="Main"><a href="/daughters-of-men/">Book One</a><a href="/red-hair-double-teeth/">Book Two</a><a href="/watchers-of-xibalba/">Book Three</a><a href="/watchers-countdown/">The trilogy</a><a href="/#library">All books</a><a href="/read/">My books</a></nav></header>
+<main class="listen"><p><a href="#" id="playerBack">Back to my books</a></p>
+<div class="now"><div id="playerCover"></div><div><h1 id="playerTitle"></h1><p id="trackName" class="hook"></p>
+<audio id="audio" controls preload="metadata"></audio>
+<div class="controls"><button id="trackPrev">Previous</button><button id="back15">Back 15 seconds</button><button id="ahead30">Ahead 30 seconds</button><button id="trackNext">Next</button>
+<label>Speed<select id="speed"><option>0.8</option><option selected>1</option><option>1.25</option><option>1.5</option><option>1.75</option><option>2</option></select></label></div>
+<p><button id="trackSave" class="ghost">Download this track</button></p><p id="playerStatus" class="buy-status" role="status"></p></div></div>
+<h2>Chapters</h2><ol id="tracks"></ol></main><footer class="foot"><p>© 2026 Adam J. Hanrahan. Published by Faithful Books.</p>
 <p><a href="/#library">All books</a> <a href="/read/">Find my book</a> <a href="mailto:faithfulbookspublishing@outlook.com">Contact</a></p></footer></div>
 <div id="reader" hidden>
 <div class="bar"><button id="toShelf">My books</button><p id="bookTitle"></p>

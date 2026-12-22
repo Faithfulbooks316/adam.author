@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en" data-theme="home">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio | Faithful Books</title>
+<meta name="description" content="Private.">
+<link rel="canonical" href="https://faithfulboooks.shop/studio/">
+<meta property="og:title" content="Studio | Faithful Books">
+<meta property="og:description" content="Private.">
+<meta property="og:type" content="website">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/store.css">
+</head>
+<body>
+<header class="top"><a class="brand" href="/">Faithful Books</a><nav><a href="/">See the store</a></nav></header>
+<main class="studio"><h1>Studio</h1>
+<form id="login"><label>Studio password<input type="password" name="password" autocomplete="current-password" required></label><button>Open the studio</button><p class="buy-status" role="status"></p></form>
+<div id="desk" hidden>
+<p id="state" class="state"></p>
+<section id="drop"><h2>Add your files</h2>
+<p>Drop EPUBs, audiobook tracks or a zip of them here. On a phone, tap Choose files and open Google Drive from the menu.</p>
+<p><label class="pick">Choose files<input id="files" type="file" multiple accept=".epub,.mp3,.m4a,.m4b,.zip,application/epub+zip,audio/*"></label></p>
+<div id="queue"></div><p><button id="send" hidden>Upload</button></p><p id="sendStatus" class="buy-status" role="status"></p></section>
+<section><h2>Books</h2><div id="list"></div><p><button id="addBook" class="ghost">Add a book</button></p></section>
+<section><h2>Recent orders</h2><div id="orders"></div></section>
+</div></main>
+<script src="/assets/vendor/jszip.min.js" defer></script><script src="/assets/studio.js" defer></script>
+</body>
+</html>
