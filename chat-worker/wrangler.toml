@@ -1,0 +1,13 @@
+name = "faithful-books-chat"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# Workers AI runs the model. No API key needed; it bills to your Cloudflare account (free tier covers light traffic).
+[ai]
+binding = "AI"
+
+[vars]
+LIBRARY_URL = "https://yxgboxwgdadggaevczen.supabase.co/functions/v1/library"
+CATALOG_URL = "https://yxgboxwgdadggaevczen.supabase.co/functions/v1/catalog"
+ALLOWED_ORIGINS = "https://faithfulboooks.shop,https://www.faithfulboooks.shop"
+MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
