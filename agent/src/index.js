@@ -41,7 +41,8 @@ export function card(b, checkout) {
 }
 function line(b, checkout) {
   const c = card(b, checkout);
-  const where = sellsHere(b, checkout) ? "sold on this site" : b.fallback_url ? "sold on the author's Gumroad store" : "coming soon";
+  const set = !sellsHere(b, checkout) && (b.links ?? []).find((l) => l.set);
+  const where = sellsHere(b, checkout) ? "sold on this site" : set ? `sold only as part of a set: ${set.label}` : b.fallback_url ? "sold on the author's Gumroad store" : "coming soon";
   return `- [${b.slug}] ${b.title}${b.subtitle ? `: ${b.subtitle}` : ""} | ${b.kind} | ${b.category ?? ""} | ${c.price || "price shown at checkout"} | ${where}${c.sample ? " | sample available" : ""} | ${b.blurb ?? ""}`;
 }
 

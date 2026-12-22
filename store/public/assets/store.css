@@ -175,3 +175,5 @@ select{font:inherit;font-size:1.05rem;color:var(--ink);background:var(--deep);bo
 .chat-end a,.chat-sample>a{background:#20170c;color:#f3ead6!important;margin-top:.7rem;border:0!important}
 @media(max-width:36rem){.chat{inset:0;width:100%;height:100dvh;border:0}.chat-open{right:.8rem;bottom:.8rem}}
 @media print{.chat,.chat-open{display:none!important}}
+.onward{color:var(--soft);margin-top:1.4rem}.turn a.onward,.turn #onward{font:700 .95rem/1.2 Cinzel,serif;background:var(--hot);color:var(--on);padding:.7rem 1rem;text-decoration:none;margin:0}
+.privacy h2{font-size:1.4rem;margin:2rem 0 .5rem}.privacy p{max-width:38em;color:var(--soft)}

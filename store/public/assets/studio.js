@@ -1,3 +1,4 @@
+try { localStorage.setItem("fb-mine", "1"); } catch { /* private mode */ } // the owner's own visits are not counted
 // The author's private page: upload books, set prices, see orders. The password is checked by Supabase on every call.
 const API = "https://yxgboxwgdadggaevczen.supabase.co/functions/v1/studio/";
 const $ = (id) => document.getElementById(id);

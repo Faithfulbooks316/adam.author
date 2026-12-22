@@ -8,6 +8,9 @@ The Faithful Books store. The site is `store/public`, served by Netlify from thi
 - Secrets, set in Supabase and never in this repo: `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_ENV` (`live`), `STUDIO_PASSWORD`.
 - `agent/` is the shop assistant, a Cloudflare Worker (Workers AI). Cloudflare deploys it from this branch with root directory `agent`. Its address goes in `store/public/assets/chat.js`; the chat button stays hidden until then.
 - `supabase/functions/sample` returns the opening of a book's EPUB, never the file. The assistant shows it as a sample.
+- `store/catalog.json` holds titles, blurbs and covers for the static `/book/` pages (link previews and search). After adding a book in the studio, add it here too and rebuild.
+- A book sold only inside a Gumroad bundle has a `links` entry with `"set": true`, plus `url`, `label` and `tag`.
+- `supabase/functions/track` keeps daily totals in `daily_counts` (view, sample, claim, buy, paid) by page and source. No personal data.
 - Never commit EPUBs or audio here. This repository is public.
 
 # Older free-book funnel (repo root)

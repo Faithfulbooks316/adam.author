@@ -50,7 +50,8 @@ const AGENT = "https://adam-author.hanrahanadam508-86e.workers.dev";
       const r = await fetch(SAMPLE + encodeURIComponent(b.slug)).catch(() => { throw new Error("We can't reach the store. Check your connection and try again."); });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.error || "The sample didn't open. Please try again.");
-      page.replaceChildren(...d.blocks.map((x) => el(x.h ? "h3" : "p", { textContent: x.h ?? x.p })),
+      document.dispatchEvent(new CustomEvent("fb-count", { detail: { event: "sample", slug: b.slug } }));
+      page.replaceChildren(...d.blocks.filter((x) => !/^Tab \d+$/.test(x.h ?? x.p)).map((x) => el(x.h ? "h3" : "p", { textContent: x.h ?? x.p })),
         el("div", { className: "chat-end" }, el("p", { textContent: "That's the end of the sample." }), getLink(b)));
     } catch (e) { page.replaceChildren(el("p", { className: "chat-wait", textContent: e.message }), getLink(b)); }
   }
@@ -82,6 +83,7 @@ const AGENT = "https://adam-author.hanrahanadam508-86e.workers.dev";
   if (talk.length) for (const m of talk) bubble(m.role === "user" ? "user" : "assistant", String(m.content), Array.isArray(m.books) ? m.books : []);
   else log.append(el("div", { className: "chat-starters" }, ...STARTERS.map((t) => el("button", { type: "button", textContent: t, onclick: () => ask(t) }))));
   const show = (on) => { panel.hidden = !on; open.hidden = on; open.setAttribute("aria-expanded", String(on)); if (on) { if (page.hidden) down(talk.length ? null : log.firstChild); (page.hidden && matchMedia("(pointer:fine)").matches ? input : close).focus(); } else open.focus(); };
+  document.addEventListener("fb-sample", (e) => { show(true); read(e.detail); });
   open.onclick = () => show(true); close.onclick = () => show(false);
   panel.addEventListener("keydown", (e) => { if (e.key === "Escape") show(false); });
 })();

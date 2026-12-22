@@ -36,6 +36,9 @@ function drawShelf() {
     row.className = "owned"; text.append(h, p, go); row.append(img, text);
     return row;
   }));
+  // Readers who have the free Book One but not the rest get one plain pointer to what comes next.
+  const more = shelf["daughters-of-men"] && !shelf["red-hair-double-teeth"];
+  if (more) $("saved").append(Object.assign(document.createElement("p"), { className: "onward", innerHTML: 'The story goes on in Books Two and Three. <a href="/watchers-countdown/">See the rest of the trilogy</a>' }));
   if (!rows.length) $("saved").textContent = "No books are saved in this browser yet.";
 }
 function showShelf() {
@@ -58,6 +61,10 @@ function applyLook() {
   store.set("fb-look", look);
 }
 
+const NEXT = {
+  "daughters-of-men": ["/red-hair-double-teeth/", "Continue with Book Two, Red Hair, Double Teeth"],
+  "red-hair-double-teeth": ["/watchers-of-xibalba/", "Continue with Book Three, Watchers of Xibalba"],
+};
 async function openKey(key, receipt, slug) {
   notice("");
   $("saved").textContent = "Opening your book…";
@@ -88,6 +95,8 @@ async function openKey(key, receipt, slug) {
     const opt = [...$("toc").options].find((o) => o.value.split("#")[0].endsWith(l.start.href));
     if (opt) $("toc").value = opt.value;
     $("prev").disabled = !!l.atStart; $("next").disabled = !!l.atEnd;
+    const [href, text] = NEXT[d.slug] ?? ["/#library", "More books by Adam J. Hanrahan"];
+    $("onward").href = href; $("onward").textContent = text; $("onward").hidden = !l.atEnd;
   });
   const nav = await book.loaded.navigation;
   const flat = (items, depth = 0) => items.flatMap((i) => [new Option("\u00a0\u00a0".repeat(depth) + i.label.trim(), i.href), ...flat(i.subitems ?? [], depth + 1)]);

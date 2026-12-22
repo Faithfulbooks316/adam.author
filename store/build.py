@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds the static store pages into public/. Run: python3 build.py
 Prices are not in here. The pages read them live from the books table in Supabase."""
-import html, pathlib, re
+import html, json, pathlib, re
 from books import BOOKS
 
 HERE = pathlib.Path(__file__).parent
@@ -11,6 +11,9 @@ E = html.escape
 TRILOGY = list(BOOKS)
 BUNDLE = "watchers-countdown"
 MAIL = "faithfulbookspublishing@outlook.com"
+# Titles, blurbs and covers for the static book pages, so links shared on Facebook show the right book.
+# Prices and buy buttons still load live from Supabase. Refresh this file from the store's /catalog address.
+CATALOG = json.loads((HERE / "catalog.json").read_text())
 
 
 def excerpt(fname, chap, start, _, count):
@@ -51,7 +54,7 @@ def shell(title, desc, body, theme="gold", og=None, path="/", scripts="", robots
 NAV = f"""<header class="top"><a class="brand" href="/">Faithful Books</a>
 <nav aria-label="Main"><a href="/daughters-of-men/">Book One</a><a href="/red-hair-double-teeth/">Book Two</a><a href="/watchers-of-xibalba/">Book Three</a><a href="/{BUNDLE}/">The trilogy</a><a href="/#library">All books</a><a href="/read/">My books</a></nav></header>"""
 FOOT = f"""<footer class="foot"><p>© 2026 Adam J. Hanrahan. Published by Faithful Books.</p>
-<p><a href="/#library">All books</a> <a href="/read/">Find my book</a> <a href="mailto:{MAIL}">Contact</a></p></footer>"""
+<p><a href="/#library">All books</a> <a href="/read/">Find my book</a> <a href="/privacy/">Privacy</a> <a href="mailto:{MAIL}">Contact</a></p></footer>"""
 STORE_JS = '<script src="/assets/store.js" defer></script><script type="module" src="/assets/chat.js"></script>'
 
 
@@ -220,7 +223,7 @@ READ = f"""<div id="shelf">{NAV}
 <button id="smaller" aria-label="Smaller text">A−</button><button id="bigger" aria-label="Larger text">A+</button>
 <button id="paper">Light page</button><a id="save" download>Download EPUB</a></div>
 <div id="view"></div>
-<div class="turn"><button id="prev">Previous page</button><button id="next">Next page</button></div>
+<div class="turn"><button id="prev">Previous page</button><a id="onward" hidden></a><button id="next">Next page</button></div>
 </div>"""
 
 
@@ -240,6 +243,35 @@ STUDIO = f"""<header class="top"><a class="brand" href="/">Faithful Books</a><na
 <section><h2>Books</h2><div id="list"></div><p><button id="addBook" class="ghost">Add a book</button></p></section>
 <section><h2>Recent orders</h2><div id="orders"></div></section>
 </div></main>"""
+
+
+def static_book(b):
+    path = f"/book/{b['slug']}/"
+    cover = f'<img class="cover" src="{E(b["cover"])}" alt="Cover of {E(b["title"])}">' if b["cover"] else ""
+    body = f"""{NAV}
+<main id="book"><section class="hero">{cover}<div class="hero-text"><p class="series">{E(b['category'] or '')}</p><h1>{E(b['title'])}</h1>
+<p class="hook">{E(b['subtitle'] or '')}</p><p class="lede">{E(b['blurb'] or '')}</p><p class="buy-status" role="status">Loading the store…</p></div></section></main>
+{FOOT}"""
+    data = {"@context": "https://schema.org", "@type": "Book", "name": b["title"], "description": b["blurb"], "url": SITE + path, "bookFormat": "https://schema.org/EBook",
+            "author": {"@type": "Person", "name": "Adam J. Hanrahan"}, "publisher": {"@type": "Organization", "name": "Faithful Books"}}
+    if b["cover"]: data["image"] = SITE + b["cover"]
+    ld = '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False).replace("<", "\\u003c") + "</script>"
+    title = b["title"] + (f": {b['subtitle']}" if b["subtitle"] and len(b["title"] + b["subtitle"]) < 60 else "")
+    return shell(f"{title} | Adam J. Hanrahan", b["blurb"] or b["title"], body, "home", b["cover"].removeprefix("/assets/") if b["cover"] else None, path, ld + STORE_JS)
+
+
+PRIVACY = f"""{NAV}
+<main><section class="privacy"><h1>Privacy</h1>
+<p>This is what faithfulboooks.shop collects, and why.</p>
+<h2>When you get a free book</h2><p>We keep the email address you enter and which book you opened. You only get emails about new books if you tick the box, and you can ask to be taken off the list at any time.</p>
+<h2>When you buy</h2><p>PayPal and Gumroad handle payments on their own pages. We never see your card number. For orders paid here with PayPal, we keep your email, what you bought, the amount and the receipt number, so you can open your books again. For paperbacks we also keep the mailing address.</p>
+<h2>When you use the book assistant</h2><p>Your questions go to an AI service run by Cloudflare to be answered. The conversation stays in your browser and we don't store it. Please don't share private details in it.</p>
+<h2>Counting visits</h2><p>We keep daily totals of page views, samples opened and buy clicks, and which website people came from. The totals hold no names, email addresses or cookies. If your browser sends a Global Privacy Control signal, your visit isn't counted.</p>
+<h2>What's saved in your browser</h2><p>Your shelf, your place in each book and your reading settings are saved on your own device. Clearing your browser data removes them.</p>
+<h2>Who else is involved</h2><p>Netlify hosts the site, Supabase stores the books and orders, and Cloudflare runs the assistant. We don't sell your information.</p>
+<h2>Ask us</h2><p>To see, correct or delete what we hold about you, email <a href="mailto:{MAIL}">{MAIL}</a>.</p>
+</section></main>
+{FOOT}"""
 
 
 def put(path, text):
@@ -262,7 +294,11 @@ def main():
         scripts='<script src="/assets/vendor/jszip.min.js" defer></script><script src="/assets/studio.js" defer></script>'))
     put("404.html", shell("Page not found | Faithful Books", "That page isn't here.", f"""{NAV}
 <main><section class="close"><h1>That page isn't here</h1><p>The link may be old. The books are all still on the shelf.</p><p><a class="go" href="/">See the books</a></p></section></main>{FOOT}""", "home", robots=noindex))
-    pages = ["/", f"/{BUNDLE}/", *(f"/{s}/" for s in TRILOGY)]
+    singles = [b for b in CATALOG if not b["page"]]
+    for b in singles:
+        put(f"book/{b['slug']}/index.html", static_book(b))
+    put("privacy/index.html", shell("Privacy | Faithful Books", "What faithfulboooks.shop collects, and why.", PRIVACY, "home", path="/privacy/"))
+    pages = ["/", f"/{BUNDLE}/", *(f"/{s}/" for s in TRILOGY), *(f"/book/{b['slug']}/" for b in singles)]
     put("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + "".join(f"<url><loc>{SITE}{p}</loc></url>\n" for p in pages) + "</urlset>\n")
     put("robots.txt", f"User-agent: *\nAllow: /\nDisallow: /studio/\nSitemap: {SITE}/sitemap.xml\n")
