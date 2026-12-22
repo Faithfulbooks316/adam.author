@@ -1,6 +1,6 @@
 // The shop assistant: chat runs on Cloudflare, book samples come out of the EPUBs in Supabase.
 // Paste the Cloudflare worker's address here. While this is empty the chat button stays hidden.
-const AGENT = "";
+const AGENT = "https://adam-author.hanrahanadam508-86e.workers.dev";
 (() => {
   if (!AGENT) return;
   const SAMPLE = "https://yxgboxwgdadggaevczen.supabase.co/functions/v1/sample?slug=";
