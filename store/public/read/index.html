@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en" data-theme="gold">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My books | Faithful Books</title>
+<meta name="description" content="Read the Faithful Books you own in your browser, or download the EPUB.">
+<link rel="canonical" href="https://faithfulboooks.shop/read/">
+<meta property="og:title" content="My books | Faithful Books">
+<meta property="og:description" content="Read the Faithful Books you own in your browser, or download the EPUB.">
+<meta property="og:type" content="website">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/store.css">
+</head>
+<body>
+<div id="shelf"><header class="top"><a class="brand" href="/">Faithful Books</a>
+<nav aria-label="Main"><a href="/daughters-of-men/">Book One</a><a href="/red-hair-double-teeth/">Book Two</a><a href="/watchers-of-xibalba/">Book Three</a><a href="/watchers-countdown/">The trilogy</a><a href="/read/">My books</a></nav></header>
+<main class="shelf"><h1>My books</h1>
+<p id="notice" class="alert" role="alert" hidden></p>
+<div id="saved"></div>
+<section class="find"><h2>Find my book</h2>
+<p>Bought a book on another device? Enter the email on your PayPal account and the receipt number from your PayPal receipt, listed as the invoice ID. It starts with FB-.</p>
+<form id="recover"><label>PayPal email<input type="email" name="email" autocomplete="email" required></label>
+<label>Receipt number<input name="receipt" placeholder="FB-" autocomplete="off" required></label>
+<button>Find my book</button><p class="buy-status" role="status"></p></form></section>
+</main><footer class="foot"><p>© 2026 Adam J. Hanrahan. Published by Faithful Books.</p>
+<p><a href="/#library">All books</a> <a href="/read/">Find my book</a> <a href="mailto:faithfulbookspublishing@outlook.com">Contact</a></p></footer></div>
+<div id="reader" hidden>
+<div class="bar"><button id="toShelf">My books</button><p id="bookTitle"></p>
+<label class="toc"><span class="sr">Chapter</span><select id="toc"></select></label>
+<button id="smaller" aria-label="Smaller text">A−</button><button id="bigger" aria-label="Larger text">A+</button>
+<button id="paper">Light page</button><a id="save" download>Download EPUB</a></div>
+<div id="view"></div>
+<div class="turn"><button id="prev">Previous page</button><button id="next">Next page</button></div>
+</div>
+<script src="/assets/vendor/jszip.min.js" defer></script><script src="/assets/vendor/epub.min.js" defer></script><script src="/assets/read.js" defer></script>
+</body>
+</html>
