@@ -1,6 +1,8 @@
 # faithfulboooks.shop
 
-The Faithful Books store. The site is `store/public`, served by Netlify from this `store` branch.
+The Faithful Books store. The pages are in `store/public`. Every push to this `store` branch deploys the whole store to Cloudflare
+(Worker `adam-author`, root directory `agent`), which fills in books and prices from Supabase as pages are served (`agent/src/pages.js`).
+Netlify can serve the same folder (`netlify.toml`).
 
 - `store/build.py` builds the pages. The trilogy sales copy is in `store/books.py`.
 - Books, prices and descriptions live in Supabase and are edited at `/studio/`, with no rebuild needed.

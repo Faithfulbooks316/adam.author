@@ -217,7 +217,9 @@ count("view", location.pathname.replace(/^\/(book\/)?|\/$/g, "") || "home");
 (async () => {
   const shelf = document.getElementById("catalog"), page = document.getElementById("book");
   try {
-    const { books, checkout } = await call("catalog");
+    // Cloudflare writes the live catalog into the page. Without it (Netlify, or a hiccup), ask Supabase.
+    const given = document.getElementById("fb-catalog");
+    const { books, checkout } = given ? JSON.parse(given.textContent) : await call("catalog");
     if (shelf) { drawCatalog(shelf, books, checkout); if (location.hash === "#library") document.getElementById("library").scrollIntoView(); }
     if (page) drawBook(page, books, checkout);
     for (const tag of document.querySelectorAll("[data-price]")) {

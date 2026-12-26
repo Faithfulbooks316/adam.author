@@ -16,3 +16,9 @@
   for = "/assets/fonts/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
+
+# Books added in the studio have no built page yet, so they use the shared one. Built pages still win.
+[[redirects]]
+  from = "/book/*"
+  to = "/book/index.html"
+  status = 200

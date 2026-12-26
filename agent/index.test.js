@@ -27,3 +27,6 @@ test("whole request: origin, limit, fallback model", async () => {
   const r = await ask("https://faithfulboooks.shop"); assert.equal(r.status, 200); assert.equal((await r.json()).books[0].slug, "psyops"); assert.equal(used.length, 2);
   assert.equal((await ask("https://truth2power.netlify.app", { ...env, LIMIT: { limit: async () => ({ success: false }) } })).status, 429);
 });
+import { inline, sitemap } from "./src/pages.js";
+test("catalog text can't break out of its script tag", () => { const s = inline({ t: "</script><b>" }); assert.ok(!s.includes("<")); assert.equal(JSON.parse(s).t, "</script><b>"); });
+test("sitemap lists each page once", () => { const s = sitemap(books); assert.match(s, /\/book\/psyops\/</); assert.equal(s.match(/daughters-of-men/g).length, 1); });

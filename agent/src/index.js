@@ -1,14 +1,16 @@
-// The shop assistant on faithfulboooks.shop. Runs on Cloudflare Workers AI and reads the live catalog from Supabase.
+// faithfulboooks.shop on Cloudflare: serves the store (pages.js) and the shop assistant at /chat.
+// The assistant runs on Workers AI and reads the live catalog from Supabase.
 // It keeps nothing: the conversation lives in the reader's browser and is sent along with each question.
+import { servePage } from "./pages.js";
 const SUPABASE = "https://yxgboxwgdadggaevczen.supabase.co/functions/v1/";
 const MODELS = ["@cf/google/gemma-4-26b-a4b-it", "@cf/meta/llama-3.1-8b-instruct-fp8-fast"];
-const HOSTS = /^https:\/\/((www\.)?faithfulboooks\.shop|([a-z0-9-]+--)?truth2power\.netlify\.app)$/;
+const HOSTS = /^https:\/\/((www\.)?faithfulboooks\.shop|([a-z0-9-]+--)?truth2power\.netlify\.app|([a-z0-9-]+-)?adam-author\.hanrahanadam508-86e\.workers\.dev)$/;
 
 let shop = null, shopAt = 0;
 const samples = new Map();
 
 async function catalog() {
-  if (shop && Date.now() - shopAt < 300_000) return shop;
+  if (shop && Date.now() - shopAt < 60_000) return shop;
   try {
     const r = await fetch(SUPABASE + "store/catalog", { signal: AbortSignal.timeout(8000) });
     if (!r.ok) throw new Error("catalog " + r.status);
@@ -122,8 +124,7 @@ export default {
     const headers = { "Content-Type": "application/json", "Cache-Control": "no-store", Vary: "Origin" };
     const send = (status, body) => new Response(body && JSON.stringify(body), { status, headers });
     const path = new URL(req.url).pathname;
-    if (path === "/" && req.method === "GET") return send(200, { ok: true, service: "Faithful Books chat" });
-    if (path !== "/chat") return send(404, { error: "Not found" });
+    if (path !== "/chat") return ["GET", "HEAD"].includes(req.method) ? servePage(req, env, catalog) : send(405, { error: "Not found" });
     if (!HOSTS.test(origin)) return send(403, { error: "This assistant only works on faithfulboooks.shop." });
     Object.assign(headers, { "Access-Control-Allow-Origin": origin, "Access-Control-Allow-Headers": "content-type", "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Max-Age": "86400" });
     if (req.method === "OPTIONS") return send(204, null);

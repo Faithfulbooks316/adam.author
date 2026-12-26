@@ -3,6 +3,11 @@
   "name": "adam-author",
   "main": "src/index.js",
   "compatibility_date": "2026-12-01",
+  // Static files are free and unlimited. Only the pages filled from Supabase and the chat run the Worker.
+  "assets": {
+    "directory": "../store/public", "binding": "ASSETS", "not_found_handling": "404-page",
+    "run_worker_first": ["/", "/chat", "/sitemap.xml", "/book/*", "/watchers-countdown/", "/daughters-of-men/", "/red-hair-double-teeth/", "/watchers-of-xibalba/"]
+  },
   "ai": { "binding": "AI" },
   "ratelimits": [{ "name": "LIMIT", "namespace_id": "3161", "simple": { "limit": 12, "period": 60 } }],
   "observability": { "enabled": true }
