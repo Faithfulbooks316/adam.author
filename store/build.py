@@ -152,7 +152,7 @@ def bundle_page():
 <section class="reasons" data-direct="{BUNDLE}" hidden><h2>What happens after you buy</h2><div class="grid">{pairs([
     ("The books open right away", "Pay with PayPal or a card. All three books land on your shelf on this site, ready to read in the browser."),
     ("You keep the files", "Download each EPUB and read it in Apple Books, Google Play Books, Kobo or any app that opens EPUB files."),
-    ("You can get back in", "Your receipt number and PayPal email open your books again on another phone or computer."),
+    ("You can get back in", "Your receipt number and the email you paid with open your books again on another phone or computer."),
     ("The author gets paid", "You're buying from the man who wrote them, with no bookstore in between."),
 ])}</div></section>
 <section class="close"><h2>Start on the mountain. Finish at the door.</h2>{buy(BUNDLE)}</section>
@@ -204,8 +204,8 @@ READ = f"""<div id="shelf">{NAV}
 <p id="notice" class="alert" role="alert" hidden></p>
 <div id="saved"></div>
 <section class="find"><h2>Find my book</h2>
-<p>Bought a book on another device? Enter the email on your PayPal account and the receipt number from your PayPal receipt, listed as the invoice ID. It starts with FB-.</p>
-<form id="recover"><label>PayPal email<input type="email" name="email" autocomplete="email" required></label>
+<p>Bought a book on another device? Enter the email you paid with and your receipt number. It starts with FB- and is on your PayPal or card receipt.</p>
+<form id="recover"><label>Email you paid with<input type="email" name="email" autocomplete="email" required></label>
 <label>Receipt number<input name="receipt" placeholder="FB-" autocomplete="off" required></label>
 <button>Find my book</button><p class="buy-status" role="status"></p></form></section>
 </main>{FOOT}</div>

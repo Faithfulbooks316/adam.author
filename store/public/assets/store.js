@@ -87,12 +87,22 @@ function paidBox(box, book, books, checkout) {
   const status = el("p", { className: "buy-status" });
   status.setAttribute("role", "status");
   const say = (t, bad) => { status.textContent = t; status.classList.toggle("bad", !!bad); };
-  const btn = el("button", { textContent: `${LABEL[book.kind]}, ${price}` });
+  const card = checkout.stripe ? el("button", { textContent: `${LABEL[book.kind]}, ${price}` }) : null;
+  const pp = checkout.client_id ? el("button", { className: card ? "ghost" : "", textContent: card ? "Pay with PayPal" : `${LABEL[book.kind]}, ${price}` }) : null;
   const slot = el("div", { className: "paypal", hidden: true });
-  box.replaceChildren(el("p", { className: "price", textContent: price }), ...(save ? [el("p", { className: "save", textContent: save })] : []), btn, slot, status);
-  say(checkout.live ? { ebook: "Pay with PayPal or a card. The book opens right after.", audiobook: "Pay with PayPal or a card, then start listening right away.", bundle: "Pay with PayPal or a card. All three open right after.", print: "Pay with PayPal or a card, and confirm your mailing address there." }[book.kind] : "Test mode: no real money moves.");
-  btn.onclick = async () => {
-    btn.disabled = true;
+  box.replaceChildren(el("p", { className: "price", textContent: price }), ...(save ? [el("p", { className: "save", textContent: save })] : []), ...[card, pp].filter(Boolean), slot, status);
+  const live = (card ? checkout.stripe_live : true) && (pp ? checkout.live : true);
+  const after = { ebook: "The book opens right after.", audiobook: "Start listening right after.", bundle: "All three open right after.", print: "Confirm your mailing address at checkout." }[book.kind];
+  say(live ? `${card ? "Pay by card, Apple Pay or Google Pay" : "Pay with PayPal or a card"}${card && pp ? ", or with PayPal" : ""}. ${after}` : "Test mode: no real money moves.");
+  if (card) card.onclick = async () => {
+    card.disabled = true; if (pp) pp.disabled = true;
+    count("buy", book.slug);
+    say("Opening secure checkout…");
+    try { location.href = (await call("stripe-session", { slug: book.slug })).url; }
+    catch (e) { say(e.message, true); card.disabled = false; if (pp) pp.disabled = false; }
+  };
+  if (pp) pp.onclick = async () => {
+    pp.disabled = true;
     count("buy", book.slug);
     say("Loading PayPal…");
     try {
@@ -121,9 +131,9 @@ function paidBox(box, book, books, checkout) {
         onCancel: () => say("Payment canceled. You have not been charged."),
         onError: () => say(failure || "PayPal had a problem. Check PayPal before you try again.", true),
       }).render(slot);
-      btn.hidden = true;
+      pp.hidden = true;
       say("Choose how to pay.");
-    } catch (e) { slot.hidden = true; say(e.message, true); btn.disabled = false; }
+    } catch (e) { slot.hidden = true; say(e.message, true); pp.disabled = false; }
   };
 }
 

@@ -197,6 +197,27 @@ $("recover").onsubmit = async (e) => {
   b.disabled = false;
 };
 
+// Back from Stripe's checkout page: confirm the payment once, then open the book like any other purchase.
+async function fromStripe() {
+  const u = new URL(location.href), id = u.searchParams.get("stripe");
+  if (!id) return false;
+  $("saved").textContent = "Confirming your payment…";
+  for (let i = 0; ; i++) {
+    try {
+      const d = await call("stripe-confirm", { session_id: id });
+      try { navigator.sendBeacon("https://yxgboxwgdadggaevczen.supabase.co/functions/v1/track", JSON.stringify({ event: "paid", slug: d.slug, source: sessionStorage.getItem("fb-from") || "direct" })); } catch { /* counting must never block a book */ }
+      history.replaceState(null, "", "/read/");
+      if (d.kind === "print") { showShelf(); notice(`Thank you. Your paperbacks are ordered. Keep your receipt number: ${d.receipt}.`, true); return true; }
+      location.hash = `k=${d.key}&r=${d.receipt}`;
+      return true;
+    } catch (e) {
+      // Card payments usually confirm at once; give a slow one a few more seconds before showing the message.
+      if (i < 3 && !/valid|refunded|match/.test(e.message)) { await new Promise((r) => setTimeout(r, 2500)); continue; }
+      history.replaceState(null, "", "/read/"); showShelf(); notice(e.message); return true;
+    }
+  }
+}
+
 async function route() {
   showShelf();
   const q = new URLSearchParams(location.hash.slice(1));
@@ -205,4 +226,4 @@ async function route() {
   catch (e) { console.error(e); showShelf(); notice(e.message); }
 }
 addEventListener("hashchange", route);
-route();
+fromStripe().then((handled) => { if (!handled || !location.hash) route(); });
